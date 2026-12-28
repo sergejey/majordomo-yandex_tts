@@ -3,54 +3,49 @@
 [#endif OK#]
 
 [#if ERR#]
-        <div class="alert alert-danger" style="border-left: 5px solid #dc3545; background: #f8dddd;">Ошибка выполнения команды!</div>
+        <div class="alert alert-danger" style="border-left: 5px solid #dc3545; background: #f8dddd;"><#LANG_YANDEX_TTS_ERR_COMMAND#></div>
 [#endif ERR#]
 
 [#if VIEW_MODE="emphasis_import"#]
         <div class="yandex-card" style="background: #fffbe6; border: 2px solid #f5d742;">
-                <h2 class="yandex-title" style="border-bottom-color: #f5d742;"><span class="yandex-icon">📥</span> Импорт словаря ударений</h2>
+                <h2 class="yandex-title" style="border-bottom-color: #f5d742;"><span class="yandex-icon">📥</span> <#LANG_YANDEX_TTS_IMPORT_TITLE#></h2>
                 [#if TOTAL#]
                         <div class="alert alert-success" style="border-left: 5px solid #28a745; background: #e9f7ec;"><#LANG_STRING_SUCCESS#></div>
-                        <div class="alert alert-success" style="border-left: 5px solid #28a745; background: #e9f7ec;">Всего импортировано: [#TOTAL#]</div>
+                        <div class="alert alert-success" style="border-left: 5px solid #28a745; background: #e9f7ec;"><#LANG_YANDEX_TTS_TOTAL_IMPORTED#>: [#TOTAL#]</div>
                 [#endif TOTAL#]
                 <form action="?" method="post" enctype="multipart/form-data" name="frmEdit" class="yandex-form">
                         <div class="yandex-form-group">
-                                <label class="yandex-label">Файл словаря:</label>
+                                <label class="yandex-label"><#LANG_YANDEX_TTS_FILE#>:</label>
                                 <div class="yandex-file-input">
                                         <input type="file" name="file" id="fileInput">
-                                        <label for="fileInput" class="yandex-file-label">Выберите файл</label>
+                                        <label for="fileInput" class="yandex-file-label"><#LANG_YANDEX_TTS_CHOOSE_FILE#></label>
                                 </div>
                                 <span class="yandex-help" style="margin-top: 25px;">
-                                        Формат файла (текстовый, unicode, каждая запись с новой строки):
-                                        <p style="margin: 10px 0;">слово_для_поиска : слово_для_замены : учитывать_регистр</p>
+                                        <#LANG_YANDEX_TTS_FORMAT_TITLE#>
+                                        <p style="margin: 10px 0;"><#LANG_YANDEX_TTS_FORMAT_SAMPLE#></p>
                                         <table class="yandex-help-table">
-                                                <tr><td width="150"><i>слово_для_поиска</i></td><td width="20">–</td><td>любая последовательность символов, кроме двоеточия (используйте код &amp;&#35;58&#59; для его замены);</td></tr>
-                                                <tr><td width="150"><i>слово_для_замены</i></td><td width="20">–</td><td>любая последовательность символов, кроме двоеточия (используйте код &amp;&#35;58&#59; для его замены);</td></tr>
-                                                <tr><td width="150"><i>учитывать_регистр</i></td><td width="20">–</td><td>числовое значение (1 – учитывать, 0 – не учитывать);</td></tr>
-                                                <tr><td width="150"><i>разделитель</i></td><td width="20">–</td><td>двоеточие.</td></tr>
+                                                <tr><td width="150"><i><#LANG_YANDEX_TTS_SEARCH_WORD#></i></td><td width="20">–</td><td><#LANG_YANDEX_TTS_COLON_DESC#></td></tr>
+                                                <tr><td width="150"><i><#LANG_YANDEX_TTS_REPLACE_WORD#></i></td><td width="20">–</td><td><#LANG_YANDEX_TTS_COLON_DESC#></td></tr>
+                                                <tr><td width="150"><i><#LANG_YANDEX_TTS_CASE_FLAG#></i></td><td width="20">–</td><td><#LANG_YANDEX_TTS_CASE_FLAG_DESC#></td></tr>
+                                                <tr><td width="150"><i><#LANG_YANDEX_TTS_SEPARATOR#></i></td><td width="20">–</td><td><#LANG_YANDEX_TTS_SEPARATOR_DESC#></td></tr>
                                         </table>
 
                                         <!-- ПРИМЕР -->
                                         <div style="margin-top: 12px; margin-bottom: 20px; padding: 10px 14px; background: #f8f9fa; border-radius: 6px; border-left: 4px solid #1890ff;">
-                                                <strong style="color: #0050b3;">📌 Пример экранирования двоеточия</strong>
-                                                <p style="margin: 6px 0 0 0; font-size: 13px; color: #333;">
-                                                        Если в <strong>слове для поиска</strong> или <strong>строке замены</strong> есть символ <code>:</code>, 
-                                                        его нужно заменить на <code>&amp;#58;</code> – иначе импорт «сломается».
-                                                </p>
+                                                <strong style="color: #0050b3;">📌 <#LANG_YANDEX_TTS_EXAMPLE_TITLE#></strong>
+                                                <p style="margin: 6px 0 0 0; font-size: 13px; color: #333;"><#LANG_YANDEX_TTS_COLON_EXAMPLE#></p>
                                                 <ul style="margin: 6px 0 0 20px; font-size: 13px; color: #333;">
-                                                        <li><strong>Что вы хотите сделать:</strong> заменить фразу <code>10:00</code> на <code>десять часов</code></li>
-                                                        <li><strong>Как записать в файле (правильно):</strong> <code>10&amp;#58;00 : десять часов : 0</code></li>
-                                                        <li><strong>Что получится после импорта:</strong> в словарь добавится запись <code>10:00</code> → <code>десять часов</code></li>
+                                                        <li><#LANG_YANDEX_TTS_YOU_WANT#></li>
+                                                        <li><#LANG_YANDEX_TTS_HOW_WRITE#></li>
+                                                        <li><#LANG_YANDEX_TTS_AFTER_IMPORT#></li>
                                                 </ul>
-                                                <p style="margin: 6px 0 0 0; font-size: 13px; color: #555;">
-                                                        <em>Примечание:</em> код <code>&amp;#58;</code> автоматически превратится в обычное двоеточие при импорте, поэтому замена сработает корректно.
-                                                </p>
+                                                <p style="margin: 6px 0 0 0; font-size: 13px; color: #555;"><#LANG_YANDEX_TTS_NOTE#></p>
                                         </div>
                                 </span>
                         </div>
                         <div class="yandex-form-actions" style="margin-top: 30px;">
-                                <button type="submit" name="subm" value="Submit" class="yandex-btn yandex-btn-primary">Импортировать</button>
-                                <a href="?" class="yandex-btn yandex-btn-secondary">Отмена</a>
+                                <button type="submit" name="subm" value="Submit" class="yandex-btn yandex-btn-primary"><#LANG_IMPORT#></button>
+                                <a href="?" class="yandex-btn yandex-btn-secondary"><#LANG_CANCEL#></a>
                                 <input type="hidden" name="view_mode" value="<#VIEW_MODE#>">
                                 <input type="hidden" name="edit_mode" value="<#EDIT_MODE#>">
                                 <input type="hidden" name="mode" value="update">
@@ -61,71 +56,71 @@
         <div id="api_settings" class="yandex-container">
                 <div class="yandex-card" style="background: #fffbe6; border: 2px solid #f5d742;">
                         <h2 class="yandex-title" style="border-bottom-color: #f5d742;">
-                                <span class="yandex-icon">🎙️</span> Настройки Yandex TTS
+                                <span class="yandex-icon">🎙️</span> <#LANG_YANDEX_TTS_SETTINGS_TITLE#>
                         </h2>
                         <form action="?" method="post" enctype="multipart/form-data" name="frmEdit" class="yandex-form">
                                 <!-- Версия API -->
                                 <div class="yandex-section">
-                                        <h3 class="yandex-subtitle">⚙️ Версия API</h3>
+                                        <h3 class="yandex-subtitle">⚙️ <#LANG_YANDEX_TTS_API_VERSION#></h3>
                                         <div class="yandex-form-group">
-                                                <label class="yandex-label">Выберите версию API:</label>
+                                                <label class="yandex-label"><#LANG_YANDEX_TTS_SELECT_API#>:</label>
                                                 <div class="yandex-radio-group">
                                                         <label class="yandex-radio"><input type="radio" name="api_version" value="v1" [#if API_VERSION=="v1"#] checked[#endif#] onclick="updateVoices()"> v1 (REST)</label>
-                                                        <label class="yandex-radio"><input type="radio" name="api_version" value="v3" [#if API_VERSION=="v3"#] checked[#endif#] onclick="updateVoices()"> v3 (REST, API-ключ + folder-id)</label>
+                                                        <label class="yandex-radio"><input type="radio" name="api_version" value="v3" [#if API_VERSION=="v3"#] checked[#endif#] onclick="updateVoices()"> <#LANG_YANDEX_TTS_V3_LABEL#></label>
                                                 </div>
                                         </div>
                                 </div>
 
                                 <!-- Авторизация -->
                                 <div class="yandex-section">
-                                        <h3 class="yandex-subtitle">🔑 Авторизация</h3>
+                                        <h3 class="yandex-subtitle">🔑 <#LANG_YANDEX_TTS_AUTH#></h3>
                                         <div class="yandex-form-group">
-                                                <label class="yandex-label">API-ключ <span class="yandex-required">*</span>:</label>
-                                                <input type="text" class="yandex-input" name="api_key" value="[#API_KEY#]" placeholder="Введите API-ключ сервисного аккаунта">
+                                                <label class="yandex-label"><#LANG_YANDEX_TTS_API_KEY_LABEL#> <span class="yandex-required">*</span>:</label>
+                                                <input type="text" class="yandex-input" name="api_key" value="[#API_KEY#]" placeholder="<#LANG_YANDEX_TTS_API_KEY_PLACEHOLDER#>">
                                         </div>
                                         <!-- Блок folder-id (показывается только для v3) -->
                                         <div class="yandex-form-group" id="folder_id_group" style="[#if API_VERSION!="v3"#]display:none;[#endif#]">
-                                                <label class="yandex-label">Идентификатор каталога (folder-id) <span class="yandex-required">*</span>:</label>
-                                                <input type="text" class="yandex-input" name="folder_id" value="[#FOLDER_ID#]" placeholder="Введите folder-id каталога">
-                                                <span class="yandex-help">Обязательно для API v3. Можно найти в настройках каталога в Яндекс.Облаке.</span>
+                                                <label class="yandex-label"><#LANG_YANDEX_TTS_FOLDER_ID_LABEL#> <span class="yandex-required">*</span>:</label>
+                                                <input type="text" class="yandex-input" name="folder_id" value="[#FOLDER_ID#]" placeholder="<#LANG_YANDEX_TTS_FOLDER_ID_PLACEHOLDER#>">
+                                                <span class="yandex-help"><#LANG_YANDEX_TTS_FOLDER_ID_HELP#></span>
                                         </div>
                                 </div>
 
                                 <!-- Голос и синтез -->
                                 <div class="yandex-section">
-                                        <h3 class="yandex-subtitle">🗣️ Голос и синтез</h3>
+                                        <h3 class="yandex-subtitle">🗣️ <#LANG_YANDEX_TTS_VOICE_SYNTH#></h3>
                                         <div class="yandex-form-group">
-                                                <label class="yandex-label">Язык:</label>
+                                                <label class="yandex-label"><#LANG_YANDEX_TTS_LANGUAGE#>:</label>
                                                 <select class="yandex-select" name="language" id="yandex_language" onchange="updateVoices()">
-                                                        <option value="ru-RU" [#if LANGUAGE=="ru-RU"#] selected[#endif#]>Русский (ru-RU)</option>
-                                                        <option value="en-US" [#if LANGUAGE=="en-US"#] selected[#endif#]>Английский (en-US)</option>
+                                                        <option value="ru-RU" [#if LANGUAGE=="ru-RU"#] selected[#endif#]><#LANG_YANDEX_TTS_RUSSIAN#></option>
+                                                        <option value="en-US" [#if LANGUAGE=="en-US"#] selected[#endif#]><#LANG_YANDEX_TTS_ENGLISH#></option>
                                                 </select>
                                         </div>
                                         <div class="yandex-form-group">
-                                                <label class="yandex-label">Пол:</label>
+                                                <label class="yandex-label"><#LANG_YANDEX_TTS_GENDER#>:</label>
                                                 <select class="yandex-select" name="voice_gender" id="yandex_gender" onchange="updateVoices()">
-                                                        <option value="male" [#if VOICE_GENDER=="male"#] selected[#endif#]>Мужской</option>
-                                                        <option value="female" [#if VOICE_GENDER=="female"#] selected[#endif#]>Женский</option>
+                                                        <option value="male" [#if VOICE_GENDER=="male"#] selected[#endif#]><#LANG_YANDEX_TTS_MALE#></option>
+                                                        <option value="female" [#if VOICE_GENDER=="female"#] selected[#endif#]><#LANG_YANDEX_TTS_FEMALE#></option>
                                                 </select>
                                         </div>
                                         <div class="yandex-form-group">
-                                                <label class="yandex-label">Голос:</label>
+                                                <label class="yandex-label"><#LANG_YANDEX_TTS_VOICE#>:</label>
                                                 <select class="yandex-select" name="speaker" id="yandex_voice" onchange="updateEmotions()">
                                                         <!-- заполняется JS -->
                                                 </select>
                                         </div>
                                         <div class="yandex-form-group">
-                                                <label class="yandex-label">Амплуа (эмоциональная окраска):</label>
+                                                <label class="yandex-label"><#LANG_YANDEX_TTS_EMOTION#>:</label>
                                                 <select class="yandex-select" name="emotion" id="yandex_emotion">
                                                         <!-- заполняется JS -->
                                                 </select>
                                         </div>
                                         <div class="yandex-form-group">
-                                                <label class="yandex-label">Скорость (0.1–3.0):</label>
+                                                <label class="yandex-label"><#LANG_YANDEX_TTS_SPEED#>:</label>
                                                 <input type="number" step="0.1" min="0.1" max="3.0" class="yandex-input" name="speed" value="[#SPEED#]">
                                         </div>
                                         <div class="yandex-form-group">
-                                                <label class="yandex-label">Формат аудио:</label>
+                                                <label class="yandex-label"><#LANG_YANDEX_TTS_AUDIO_FORMAT#>:</label>
                                                 <select class="yandex-select" name="format">
                                                         <option value="oggopus" [#if FORMAT=="oggopus"#] selected[#endif#]>OGG Opus</option>
                                                         <option value="mp3" [#if FORMAT=="mp3"#] selected[#endif#]>MP3</option>
@@ -136,29 +131,29 @@
 
                                 <!-- Дополнительно -->
                                 <div class="yandex-section">
-                                        <h3 class="yandex-subtitle">⚙️ Дополнительно</h3>
+                                        <h3 class="yandex-subtitle">⚙️ <#LANG_YANDEX_TTS_ADDITIONAL#></h3>
                                         <div class="yandex-form-group">
-                                                <label class="yandex-label">Использовать словарь ударений:</label>
+                                                <label class="yandex-label"><#LANG_YANDEX_TTS_USE_EMPHASIS#>:</label>
                                                 <div class="yandex-radio-group">
-                                                        <label class="yandex-radio"><input type="radio" name="emphasis" value="1" [#if EMPHASIS=="1"#] checked[#endif#]> Вкл</label>
-                                                        <label class="yandex-radio"><input type="radio" name="emphasis" value="0" [#if EMPHASIS!="1"#] checked[#endif#]> Выкл</label>
+                                                        <label class="yandex-radio"><input type="radio" name="emphasis" value="1" [#if EMPHASIS=="1"#] checked[#endif#]> <#LANG_ON#></label>
+                                                        <label class="yandex-radio"><input type="radio" name="emphasis" value="0" [#if EMPHASIS!="1"#] checked[#endif#]> <#LANG_OFF#></label>
                                                 </div>
                                         </div>
                                         <!-- Модуль всегда активен (скрытое поле) -->
                                         <input type="hidden" name="disabled" value="0">
                                         <div class="yandex-form-group">
-                                                <label class="yandex-label">Отладка (лог в debmes):</label>
+                                                <label class="yandex-label"><#LANG_YANDEX_TTS_DEBUG#>:</label>
                                                 <div class="yandex-radio-group">
-                                                        <label class="yandex-radio"><input type="radio" name="debug" value="1" [#if DEBUG=="1"#] checked[#endif#]> Вкл</label>
-                                                        <label class="yandex-radio"><input type="radio" name="debug" value="0" [#if DEBUG!="1"#] checked[#endif#]> Выкл</label>
+                                                        <label class="yandex-radio"><input type="radio" name="debug" value="1" [#if DEBUG=="1"#] checked[#endif#]> <#LANG_ON#></label>
+                                                        <label class="yandex-radio"><input type="radio" name="debug" value="0" [#if DEBUG!="1"#] checked[#endif#]> <#LANG_OFF#></label>
                                                 </div>
-                                                <span class="yandex-help">При выключении отладки сообщения не пишутся в debmes (кроме критических ошибок).</span>
+                                                <span class="yandex-help"><#LANG_YANDEX_TTS_DEBUG_HELP#></span>
                                         </div>
                                 </div>
 
                                 <div class="yandex-form-actions">
-                                        <button type="submit" name="subm" value="Submit" class="yandex-btn yandex-btn-primary">Сохранить настройки</button>
-                                        <a href="?view_mode=clear_cache" class="yandex-btn yandex-btn-secondary" onclick="return confirm('Очистить кэш?')">Очистить кэш</a>
+                                        <button type="submit" name="subm" value="Submit" class="yandex-btn yandex-btn-primary"><#LANG_YANDEX_TTS_SAVE_SETTINGS#></button>
+                                        <a href="?view_mode=clear_cache" class="yandex-btn yandex-btn-secondary" onclick="return confirm('<#LANG_YANDEX_TTS_CLEAR_CACHE_CONFIRM#>')"><#LANG_YANDEX_TTS_CLEAR_CACHE#></a>
                                         <input type="hidden" name="view_mode" value="update_settings">
                                         <input type="hidden" name="mode" value="update">
                                 </div>
@@ -168,52 +163,52 @@
                 <!-- Словарь ударений -->
                 <div class="yandex-card" style="margin-top: 30px; background: #fffbe6; border: 2px solid #f5d742;">
                         <div id="emphasis_panel" class="yandex-emphasis-panel" style="background: #f5d742; border-radius: 12px 12px 0 0; padding: 12px 20px; text-align: center; border-bottom: 1px solid #e6c742;">
-                                <b><a href="#" id="emphasis_list_toggle" onclick="return emphasis_list_toggle();" class="yandex-toggle-link" style="color: #1a1a1a;">📖 Показать/Скрыть словарь ударений</a></b>
+                                <b><a href="#" id="emphasis_list_toggle" onclick="return emphasis_list_toggle();" class="yandex-toggle-link" style="color: #1a1a1a;">📖 <#LANG_YANDEX_TTS_TOGGLE_DICT#></a></b>
                                 &nbsp;|&nbsp;
-                                <b><a href="#" onclick="return toggle_help();" class="yandex-toggle-link" style="color: #1a1a1a;">ℹ️ Как работает словарь?</a></b>
+                                <b><a href="#" onclick="return toggle_help();" class="yandex-toggle-link" style="color: #1a1a1a;">ℹ️ <#LANG_YANDEX_TTS_DICT_HELP_TITLE#></a></b>
                         </div>
                         <div id="emphasis_list" class="yandex-emphasis-list" style="background: #fffbe6; border: 1px solid #f5d742; border-top: none; border-radius: 0 0 12px 12px; padding: 20px 0 10px 0; display: none;">
 
                                 <div id="emphasis_help" style="display: none; background: #e6f7ff; border-left: 4px solid #1890ff; padding: 12px 20px; margin: 0 20px 15px 20px; border-radius: 6px;">
-                                        <h4 style="margin-top: 0; color: #0050b3;">📘 Как работает словарь ударений</h4>
-                                        <p><strong>Словарь ударений</strong> применяется к тексту <strong>перед</strong> отправкой в API синтеза (работает и для v1, и для v3).</p>
+                                        <h4 style="margin-top: 0; color: #0050b3;">📘 <#LANG_YANDEX_TTS_DICT_HELP_HEADING#></h4>
+                                        <p><#LANG_YANDEX_TTS_DICT_APPLIED#></p>
                                         <ul style="padding-left: 20px;">
-                                                <li><strong>Ударение:</strong> Для принудительной установки ударения используйте символ <b>+</b> (плюс) <u>перед</u> ударной гласной в поле <b>«Строка для замены»</b>.<br>
-                                                    <i>Пример:</i> <code>загружена</code> → <code>загр+ужена</code> (ударение на «у»).</li>
-                                                <li><strong>Регистр (флажок «Регистр»):</strong>
+                                                <li><#LANG_YANDEX_TTS_STRESS_TITLE#> <#LANG_YANDEX_TTS_STRESS_HELP#><br>
+                                                    <#LANG_YANDEX_TTS_STRESS_EXAMPLE#></li>
+                                                <li><#LANG_YANDEX_TTS_CASE_TITLE#>
                                                     <ul>
-                                                        <li><b>✔ Включён (учёт регистра)</b> — замена происходит <b>только</b> при точном совпадении регистра букв.
-                                                            <br><i>Пример:</i> <code>дом</code> заменит только <code>дом</code>, но не <code>Дом</code> или <code>ДОМ</code>.</li>
-                                                        <li><b>✘ Выключен (без учёта регистра)</b> — замена происходит независимо от регистра (строчные/прописные).
-                                                            <br><i>Пример:</i> <code>дом</code> заменит <code>дом</code>, <code>Дом</code>, <code>дОм</code> и даже <code>ДОМ</code>.</li>
+                                                        <li><#LANG_YANDEX_TTS_CASE_ON#>
+                                                            <#LANG_YANDEX_TTS_CASE_ON_EXAMPLE#></li>
+                                                        <li><#LANG_YANDEX_TTS_CASE_OFF#>
+                                                            <#LANG_YANDEX_TTS_CASE_OFF_EXAMPLE#></li>
                                                     </ul>
                                                 </li>
-                                                <li><strong>Важно:</strong> Замена выполняется <b>последовательно</b> в том порядке, в котором записи перечислены в таблице. Если одно слово входит в состав другого, сначала обрабатывайте более длинные варианты.</li>
+                                                <li><#LANG_YANDEX_TTS_IMPORTANT_TITLE#> <#LANG_YANDEX_TTS_IMPORTANT_HELP#></li>
                                         </ul>
                                 </div>
 
                                 <div class="yandex-emphasis-toolbar">
-                                        <a href="?view_mode=emphasis_clear" class="yandex-btn yandex-btn-danger" onclick="return confirm('Вы уверены?')">Очистить словарь</a>
-                                        <a href="?view_mode=emphasis_import" class="yandex-btn yandex-btn-secondary">Импорт</a>
-                                        <a href="?view_mode=emphasis_export" class="yandex-btn yandex-btn-secondary">Экспорт</a>
+                                        <a href="?view_mode=emphasis_clear" class="yandex-btn yandex-btn-danger" onclick="return confirm('<#LANG_ARE_YOU_SURE#>')"><#LANG_YANDEX_TTS_CLEAR_DICT#></a>
+                                        <a href="?view_mode=emphasis_import" class="yandex-btn yandex-btn-secondary"><#LANG_YANDEX_TTS_IMPORT#></a>
+                                        <a href="?view_mode=emphasis_export" class="yandex-btn yandex-btn-secondary"><#LANG_EXPORT#></a>
                                 </div>
-                                <p class="yandex-help" style="text-align:center;"><i>Для принудительной установки ударения используйте символ <b>+</b> (плюс) перед гласной ударной буквой.</i></p>
+                                <p class="yandex-help" style="text-align:center;"><i><#LANG_YANDEX_TTS_DICT_HINT#></i></p>
                                 <form action="?" method="post" enctype="multipart/form-data" name="frmWrdfix" class="yandex-form">
                                         <table class="yandex-table">
                                                 <thead>
                                                         <tr>
-                                                                <th>Строка для поиска</th>
-                                                                <th>Строка для замены</th>
-                                                                <th class="td_case">Регистр</th>
-                                                                <th class="tbl_actions">Действие</th>
+                                                                <th><#LANG_YANDEX_TTS_SEARCH_STRING#></th>
+                                                                <th><#LANG_YANDEX_TTS_REPLACE_STRING#></th>
+                                                                <th class="td_case"><#LANG_YANDEX_TTS_CASE#></th>
+                                                                <th class="tbl_actions"><#LANG_YANDEX_TTS_ACTION#></th>
                                                         </tr>
                                                 </thead>
                                                 <tbody>
                                                         <tr class="yandex-table-add">
-                                                                <td><input type="text" name="search_str" placeholder="Пример: загружена" class="yandex-input"></td>
-                                                                <td><input type="text" name="replace_str" placeholder="Пример: загр+ужена" class="yandex-input"></td>
-                                                                <td><input type="checkbox" name="case" value="1" title="Учитывать регистр"></td>
-                                                                <td><button type="submit" name="subm" value="Submit" class="yandex-btn yandex-btn-primary">Сохранить</button></td>
+                                                                <td><input type="text" name="search_str" placeholder="<#LANG_YANDEX_TTS_PLACEHOLDER_SEARCH#>" class="yandex-input"></td>
+                                                                <td><input type="text" name="replace_str" placeholder="<#LANG_YANDEX_TTS_PLACEHOLDER_REPLACE#>" class="yandex-input"></td>
+                                                                <td><input type="checkbox" name="case" value="1" title="<#LANG_YANDEX_TTS_MATCH_CASE#>"></td>
+                                                                <td><button type="submit" name="subm" value="Submit" class="yandex-btn yandex-btn-primary"><#LANG_YANDEX_TTS_SAVE#></button></td>
                                                         </tr>
                                                         [#begin EMPHASIS_LIST#]
                                                         <tr class="yandex-table-item">
@@ -221,8 +216,8 @@
                                                                 <td class="td_replace_str">[#replace_str#]</td>
                                                                 <td class="td_case">[#if case=="1"#]✅[#endif#]</td>
                                                                 <td class="tbl_actions">
-                                                                        <a href="#" onclick="return emphasis_edit(this);" title="Изменить" class="yandex-action-link">✏️</a>
-                                                                        <a href="?view_mode=delete_emphasis&id=[#ID#]" onclick="return confirm('Вы уверены?')" title="Удалить" class="yandex-action-link" style="color:#d93025;">🗑️</a>
+                                                                        <a href="#" onclick="return emphasis_edit(this);" title="<#LANG_YANDEX_TTS_EDIT_TITLE#>" class="yandex-action-link">✏️</a>
+                                                                        <a href="?view_mode=delete_emphasis&id=[#ID#]" onclick="return confirm('<#LANG_ARE_YOU_SURE#>')" title="<#LANG_DELETE#>" class="yandex-action-link" style="color:#d93025;">🗑️</a>
                                                                 </td>
                                                         </tr>
                                                         [#end EMPHASIS_LIST#]
@@ -290,12 +285,12 @@
                 var voicesData = [#VOICES_DATA#];
 
                 var emotionLabels = {
-                        'neutral': '😐 Нейтральная',
-                        'good': '😊 Радостная, доброжелательная',
-                        'evil': '😠 Раздражённая',
-                        'friendly': '🤝 Дружелюбная',
-                        'strict': '📏 Строгая',
-                        'whisper': '🤫 Шёпот'
+                        'neutral': '😐 <#LANG_YANDEX_TTS_EMOTION_NEUTRAL#>',
+                        'good': '😊 <#LANG_YANDEX_TTS_EMOTION_GOOD#>',
+                        'evil': '😠 <#LANG_YANDEX_TTS_EMOTION_EVIL#>',
+                        'friendly': '🤝 <#LANG_YANDEX_TTS_EMOTION_FRIENDLY#>',
+                        'strict': '📏 <#LANG_YANDEX_TTS_EMOTION_STRICT#>',
+                        'whisper': '🤫 <#LANG_YANDEX_TTS_EMOTION_WHISPER#>'
                 };
 
                 var savedLanguage = '[#LANGUAGE#]';
@@ -329,7 +324,7 @@
                         if (voices.length === 0) {
                                 var opt = document.createElement('option');
                                 opt.value = '';
-                                opt.text = 'Нет голосов';
+                                opt.text = '<#LANG_YANDEX_TTS_NO_VOICES#>';
                                 voiceSelect.appendChild(opt);
                         } else {
                                 for (var i = 0; i < voices.length; i++) {
@@ -371,7 +366,7 @@
                         if (emotions.length === 0) {
                                 var opt = document.createElement('option');
                                 opt.value = '';
-                                opt.text = 'Нет амплуа';
+                                opt.text = '<#LANG_YANDEX_TTS_NO_EMOTIONS#>';
                                 emotionSelect.appendChild(opt);
                         } else {
                                 for (var i = 0; i < emotions.length; i++) {
