@@ -28,6 +28,16 @@ class yandex_tts extends module {
         $this->MyDebug = true;
     }
 
+    /**
+     * Localized module text with English fallback
+     *
+     * @access public
+     */
+    function t($key, $default = '') {
+        $name = 'LANG_' . $key;
+        return defined($name) ? constant($name) : $default;
+    }
+
     function saveParams($data = 0) {
         $p = array();
         if (IsSet($this->id)) $p["id"] = $this->id;
@@ -141,7 +151,7 @@ class yandex_tts extends module {
                         ['id' => 'jane', 'label' => 'jane', 'emotions' => ['neutral', 'good', 'evil']],
                         ['id' => 'omazh', 'label' => 'omazh', 'emotions' => ['neutral', 'evil']],
                         ['id' => 'marina', 'label' => 'marina', 'emotions' => ['neutral', 'whisper', 'friendly']],
-                        ['id' => 'oksana', 'label' => 'oksana (legacy)', 'emotions' => ['neutral', 'good', 'evil']],
+                        ['id' => 'oksana', 'label' => 'oksana (' . $this->t('YANDEX_TTS_LEGACY', 'legacy') . ')', 'emotions' => ['neutral', 'good', 'evil']],
                     ]
                 ],
                 'en-US' => [
@@ -205,13 +215,13 @@ class yandex_tts extends module {
                 $this->config['VOICE_GENDER'] = (string)$voice_gender;
                 $this->config['DEBUG'] = (string)$debug;
                 $this->saveConfig();
-                $this->logMessage("Settings updated (API: $api_version)");
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_SETTINGS_UPDATED', 'Settings updated (API: %s)'), $api_version));
                 $this->redirect('?view_mode=ok');
                 break;
 
             case 'clear_cache':
                 array_map('unlink', glob(ROOT . 'cms/cached/voice/*_yandex.*'));
-                $this->logMessage("Cache cleared");
+                $this->logMessage($this->t('YANDEX_TTS_LOG_CACHE_CLEARED', 'Cache cleared'));
                 $this->redirect('?view_mode=ok');
                 break;
 
@@ -220,11 +230,11 @@ class yandex_tts extends module {
             // ============================================================
             case 'add_emphasis':
                 global $search_str, $replace_str, $case;
-                $this->logMessage("=== ADD EMPHASIS START ===", true);
-                $this->logMessage("Received: search='$search_str', replace='$replace_str', case='$case'", true);
+                $this->logMessage($this->t('YANDEX_TTS_LOG_ADD_START', '=== ADD EMPHASIS START ==='), true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_RECEIVED', 'Received: search=\'%s\', replace=\'%s\', case=\'%s\''), $search_str, $replace_str, $case), true);
 
                 if (empty($search_str) || empty($replace_str)) {
-                    $this->logMessage("Add emphasis: empty fields, setting ERR", true);
+                    $this->logMessage($this->t('YANDEX_TTS_LOG_ADD_EMPTY', 'Add emphasis: empty fields, setting ERR'), true);
                     $out['ERR'] = 1;
                     break;
                 }
@@ -234,36 +244,36 @@ class yandex_tts extends module {
                 $case_int = ($case == '1' ? 1 : 0);
 
                 $existing = SQLSelectOne("SELECT * FROM yandex_tts_emphasis WHERE search_str = '$search_safe'");
-                $this->logMessage("Existing check: " . ($existing ? "found (ID={$existing['ID']})" : "not found"), true);
+                $this->logMessage($existing ? sprintf($this->t('YANDEX_TTS_LOG_EXISTING_FOUND', 'Existing check: found (ID=%s)'), $existing['ID']) : $this->t('YANDEX_TTS_LOG_EXISTING_NOT_FOUND', 'Existing check: not found'), true);
 
                 if ($existing) {
                     $id = intval($existing['ID']);
                     $sql = "UPDATE yandex_tts_emphasis SET search_str='$search_safe', replace_str='$replace_safe', `case`=$case_int WHERE ID=$id";
-                    $this->logMessage("UPDATE SQL: $sql", true);
+                    $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_UPDATE_SQL', 'UPDATE SQL: %s'), $sql), true);
                     $result = SQLExec($sql);
-                    $this->logMessage("UPDATE result: " . ($result ? "success" : "failed"), true);
+                    $this->logMessage($result ? $this->t('YANDEX_TTS_LOG_UPDATE_RESULT_SUCCESS', 'UPDATE result: success') : $this->t('YANDEX_TTS_LOG_UPDATE_RESULT_FAILED', 'UPDATE result: failed'), true);
                     if ($result === false) {
-                        $this->logMessage("UPDATE failed, setting ERR", true);
+                        $this->logMessage($this->t('YANDEX_TTS_LOG_UPDATE_FAILED', 'UPDATE failed, setting ERR'), true);
                         $out['ERR'] = 1;
                         break;
                     }
-                    $this->logMessage("Record updated (ID=$id)", true);
+                    $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_RECORD_UPDATED', 'Record updated (ID=%s)'), $id), true);
                 } else {
                     $sql = "INSERT INTO yandex_tts_emphasis (search_str, replace_str, `case`) VALUES ('$search_safe', '$replace_safe', $case_int)";
-                    $this->logMessage("INSERT SQL: $sql", true);
+                    $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_INSERT_SQL', 'INSERT SQL: %s'), $sql), true);
                     $result = SQLExec($sql);
-                    $this->logMessage("INSERT result: " . ($result ? "success" : "failed"), true);
+                    $this->logMessage($result ? $this->t('YANDEX_TTS_LOG_INSERT_RESULT_SUCCESS', 'INSERT result: success') : $this->t('YANDEX_TTS_LOG_INSERT_RESULT_FAILED', 'INSERT result: failed'), true);
                     if ($result === false) {
-                        $this->logMessage("INSERT failed, setting ERR", true);
+                        $this->logMessage($this->t('YANDEX_TTS_LOG_INSERT_FAILED', 'INSERT failed, setting ERR'), true);
                         $out['ERR'] = 1;
                         break;
                     }
                     $row = SQLSelectOne("SELECT LAST_INSERT_ID() as new_id");
                     $insertId = $row ? $row['new_id'] : 'unknown';
-                    $this->logMessage("Record inserted, new ID=$insertId", true);
+                    $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_RECORD_INSERTED', 'Record inserted, new ID=%s'), $insertId), true);
                 }
 
-                $this->logMessage("Redirecting to ?view_mode=ok", true);
+                $this->logMessage($this->t('YANDEX_TTS_LOG_REDIRECT_OK', 'Redirecting to ?view_mode=ok'), true);
                 $this->redirect('?view_mode=ok');
                 exit;
                 break;
@@ -271,13 +281,13 @@ class yandex_tts extends module {
             case 'delete_emphasis':
                 global $id;
                 SQLExec('DELETE FROM yandex_tts_emphasis WHERE ID='.intval($id));
-                $this->logMessage("Delete emphasis ID=$id", true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_DELETE_EMPHASIS', 'Delete emphasis ID=%s'), $id), true);
                 $this->redirect('?view_mode=ok');
                 break;
 
             case 'emphasis_clear':
                 SQLExec('TRUNCATE TABLE yandex_tts_emphasis');
-                $this->logMessage("Emphasis table cleared", true);
+                $this->logMessage($this->t('YANDEX_TTS_LOG_EMPHASIS_CLEARED', 'Emphasis table cleared'), true);
                 $this->redirect('?view_mode=ok');
                 break;
 
@@ -285,27 +295,27 @@ class yandex_tts extends module {
             // ИМПОРТ СЛОВАРЯ (с автоопределением кодировок и полным логированием)
             // --------------------------------------------------------------------
             case 'emphasis_import':
-                $this->logMessage("=== IMPORT START ===", true);
+                $this->logMessage($this->t('YANDEX_TTS_LOG_IMPORT_START', '=== IMPORT START ==='), true);
                 if ($this->mode != 'update') {
-                    $this->logMessage("Mode not update (probably showing import form)", true);
+                    $this->logMessage($this->t('YANDEX_TTS_LOG_MODE_NOT_UPDATE', 'Mode not update (probably showing import form)'), true);
                     break;
                 }
                 global $file;
-                $this->logMessage("File: " . $file, true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_FILE', 'File: %s'), $file), true);
                 if (!file_exists($file)) {
-                    $this->logMessage("File not found", true);
+                    $this->logMessage($this->t('YANDEX_TTS_LOG_FILE_NOT_FOUND', 'File not found'), true);
                     $this->redirect('?view_mode=err');
                     break;
                 }
-                $this->logMessage("File exists", true);
+                $this->logMessage($this->t('YANDEX_TTS_LOG_FILE_EXISTS', 'File exists'), true);
                 $tmp = LoadFile($file);
                 $fileSize = strlen($tmp);
-                $this->logMessage("File loaded, size: " . $fileSize, true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_FILE_LOADED', 'File loaded, size: %s'), $fileSize), true);
 
                 // Удаляем BOM
                 if (substr($tmp, 0, 3) == "\xEF\xBB\xBF") {
                     $tmp = substr($tmp, 3);
-                    $this->logMessage("BOM removed", true);
+                    $this->logMessage($this->t('YANDEX_TTS_LOG_BOM_REMOVED', 'BOM removed'), true);
                 }
 
                 // Определяем кодировку файла
@@ -313,21 +323,21 @@ class yandex_tts extends module {
                 if ($fileEncoding === false) {
                     $fileEncoding = 'UTF-8'; // если не определили, считаем UTF-8
                 }
-                $this->logMessage("Detected file encoding: " . $fileEncoding, true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_FILE_ENCODING', 'Detected file encoding: %s'), $fileEncoding), true);
 
                 // Определяем кодировку таблицы
                 $tableEncoding = $this->getTableEncoding();
-                $this->logMessage("Table data encoding: " . $tableEncoding, true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_TABLE_ENCODING', 'Table data encoding: %s'), $tableEncoding), true);
 
                 // Приводим содержимое файла к UTF-8 (для внутренней обработки)
                 if ($fileEncoding != 'UTF-8') {
                     $tmp = mb_convert_encoding($tmp, 'UTF-8', $fileEncoding);
-                    $this->logMessage("Converted file content from $fileEncoding to UTF-8", true);
+                    $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_CONVERTED_FILE', 'Converted file content from %s to UTF-8'), $fileEncoding), true);
                 }
 
                 $lines = preg_split('/\R/', $tmp);
                 $totalLines = count($lines);
-                $this->logMessage("Total lines in file: " . $totalLines, true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_TOTAL_LINES', 'Total lines in file: %s'), $totalLines), true);
 
                 $importedCount = 0;
                 $insertedCount = 0;
@@ -337,25 +347,25 @@ class yandex_tts extends module {
                 foreach ($lines as $index => $line) {
                     $line = trim($line);
                     if ($line === '') {
-                        $this->logMessage("Line $index: empty, skipped", true);
+                        $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_LINE_EMPTY', 'Line %s: empty, skipped'), $index), true);
                         continue;
                     }
 
                     $parts = explode(':', $line, 3);
                     $count = count($parts);
-                    $this->logMessage("Line $index: parts=$count, line='$line'", true);
+                    $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_LINE_PARTS', 'Line %s: parts=%s, line=\'%s\''), $index, $count, $line), true);
 
                     if ($count == 2 || $count == 3) {
                         $search = str_replace('&#58;', ':', trim($parts[0]));
                         $replace = str_replace('&#58;', ':', trim($parts[1]));
                         $case = ($count == 3 ? intval(trim($parts[2])) : 0);
-                        $this->logMessage("Parsed: search='$search', replace='$replace', case=$case", true);
+                        $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_PARSED', 'Parsed: search=\'%s\', replace=\'%s\', case=%s'), $search, $replace, $case), true);
 
                         // Если кодировка таблицы не UTF-8, конвертируем строки в кодировку таблицы
                         if ($tableEncoding != 'UTF-8' && $tableEncoding != 'UTF8') {
                             $search_db = mb_convert_encoding($search, $tableEncoding, 'UTF-8');
                             $replace_db = mb_convert_encoding($replace, $tableEncoding, 'UTF-8');
-                            $this->logMessage("Converted to table encoding: search='$search_db', replace='$replace_db'", true);
+                            $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_CONVERTED_TABLE', 'Converted to table encoding: search=\'%s\', replace=\'%s\''), $search_db, $replace_db), true);
                         } else {
                             $search_db = $search;
                             $replace_db = $replace;
@@ -363,35 +373,35 @@ class yandex_tts extends module {
 
                         // Проверяем существование записи
                         $sql = "SELECT * FROM yandex_tts_emphasis WHERE search_str = '" . DBSafe($search_db) . "'";
-                        $this->logMessage("SQL Select: " . $sql, true);
+                        $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_SQL_SELECT', 'SQL Select: %s'), $sql), true);
                         $existing = SQLSelectOne($sql);
 
                         if ($existing) {
-                            $this->logMessage("Record exists, updating...", true);
+                            $this->logMessage($this->t('YANDEX_TTS_LOG_RECORD_EXISTS', 'Record exists, updating...'), true);
                             $existing['search_str'] = $search_db;
                             $existing['replace_str'] = $replace_db;
                             $existing['case'] = $case;
                             $updateSql = "UPDATE yandex_tts_emphasis SET search_str='" . DBSafe($search_db) . "', replace_str='" . DBSafe($replace_db) . "', `case`=$case WHERE ID=" . intval($existing['ID']);
-                            $this->logMessage("SQL Update: " . $updateSql, true);
+                            $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_SQL_UPDATE', 'SQL Update: %s'), $updateSql), true);
                             SQLExec($updateSql);
-                            $this->logMessage("Updated: $search_db -> $replace_db", true);
+                            $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_UPDATED', 'Updated: %s -> %s'), $search_db, $replace_db), true);
                             $updatedCount++;
                         } else {
-                            $this->logMessage("No record, inserting...", true);
+                            $this->logMessage($this->t('YANDEX_TTS_LOG_NO_RECORD', 'No record, inserting...'), true);
                             $insertSql = "INSERT INTO yandex_tts_emphasis (search_str, replace_str, `case`) VALUES ('" . DBSafe($search_db) . "', '" . DBSafe($replace_db) . "', $case)";
-                            $this->logMessage("SQL Insert: " . $insertSql, true);
+                            $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_SQL_INSERT', 'SQL Insert: %s'), $insertSql), true);
                             SQLExec($insertSql);
-                            $this->logMessage("Inserted: $search_db -> $replace_db", true);
+                            $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_INSERTED', 'Inserted: %s -> %s'), $search_db, $replace_db), true);
                             $insertedCount++;
                         }
                         $importedCount++;
                     } else {
-                        $this->logMessage("Skipped line (count=$count): '$line'", true);
+                        $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_SKIPPED_LINE', 'Skipped line (count=%s): \'%s\''), $count, $line), true);
                         $skippedCount++;
                     }
                 }
 
-                $this->logMessage("IMPORT SUMMARY: total lines=$totalLines, processed=$importedCount, inserted=$insertedCount, updated=$updatedCount, skipped=$skippedCount", true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_IMPORT_SUMMARY', 'IMPORT SUMMARY: total lines=%s, processed=%s, inserted=%s, updated=%s, skipped=%s'), $totalLines, $importedCount, $insertedCount, $updatedCount, $skippedCount), true);
                 $this->redirect('?view_mode=ok');
                 break;
 
@@ -399,13 +409,13 @@ class yandex_tts extends module {
             // ЭКСПОРТ СЛОВАРЯ (с автоопределением кодировки и конвертацией в UTF-8)
             // --------------------------------------------------------------------
             case 'emphasis_export':
-                $this->logMessage("=== EXPORT START ===", true);
+                $this->logMessage($this->t('YANDEX_TTS_LOG_EXPORT_START', '=== EXPORT START ==='), true);
                 $tableEncoding = $this->getTableEncoding();
-                $this->logMessage("Table data encoding: " . $tableEncoding, true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_TABLE_ENCODING', 'Table data encoding: %s'), $tableEncoding), true);
 
                 $emphasis = SQLSelect('SELECT * FROM yandex_tts_emphasis ORDER BY search_str');
                 if (!$emphasis) {
-                    $this->logMessage("No data to export", true);
+                    $this->logMessage($this->t('YANDEX_TTS_LOG_NO_DATA_EXPORT', 'No data to export'), true);
                     $this->redirect('?view_mode=err');
                     break;
                 }
@@ -454,7 +464,7 @@ class yandex_tts extends module {
     function ya_speech_v1($text, $lang, $voice, $emotion, $speed, $format) {
         $api_key = isset($this->config['API_KEY']) ? (string)$this->config['API_KEY'] : '';
         if (empty($api_key)) {
-            $this->logMessage("ERROR: API key not set for v1", true);
+            $this->logMessage($this->t('YANDEX_TTS_LOG_ERR_NO_API_KEY_V1', 'ERROR: API key not set for v1'), true);
             return false;
         }
 
@@ -467,7 +477,7 @@ class yandex_tts extends module {
 
         // Проверяем кэш
         if (file_exists($cachedFileName) && filesize($cachedFileName) > 0) {
-            $this->logMessage("v1 Using cached file: $cachedFileName", true);
+            $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_V1_CACHED', 'v1 Using cached file: %s'), $cachedFileName), true);
             return $cachedFileName;
         }
 
@@ -486,7 +496,7 @@ class yandex_tts extends module {
             'Content-Type: application/x-www-form-urlencoded'
         ];
 
-        $this->logMessage("v1 Request: voice=$voice, emotion=$emotion, text='$text'");
+        $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_V1_REQUEST', 'v1 Request: voice=%s, emotion=%s, text=\'%s\''), $voice, $emotion, $text));
 
         // Попытки (до 3 раз)
         $maxAttempts = 3;
@@ -511,7 +521,7 @@ class yandex_tts extends module {
             if (curl_errno($ch)) {
                 $error = curl_error($ch);
                 curl_close($ch);
-                $this->logMessage("v1 CURL error (attempt $attempt): $error", true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_V1_CURL_ERROR', 'v1 CURL error (attempt %s): %s'), $attempt, $error), true);
                 if ($attempt < $maxAttempts) {
                     sleep(1); // пауза перед повторной попыткой
                     continue;
@@ -521,7 +531,7 @@ class yandex_tts extends module {
             curl_close($ch);
 
             if ($httpCode != 200) {
-                $this->logMessage("v1 HTTP $httpCode (attempt $attempt): $body", true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_V1_HTTP', 'v1 HTTP %s (attempt %s): %s'), $httpCode, $attempt, $body), true);
                 if ($attempt < $maxAttempts) {
                     sleep(1);
                     continue;
@@ -531,7 +541,7 @@ class yandex_tts extends module {
 
             // Успех – сохраняем файл
             file_put_contents($cachedFileName, $body);
-            $this->logMessage("v1 Saved: $cachedFileName", true);
+            $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_V1_SAVED', 'v1 Saved: %s'), $cachedFileName), true);
             return $cachedFileName;
         }
 
@@ -547,11 +557,11 @@ class yandex_tts extends module {
         $folder_id = isset($this->config['FOLDER_ID']) ? (string)$this->config['FOLDER_ID'] : '';
 
         if (empty($api_key)) {
-            $this->logMessage("ERROR: API key not set for v3", true);
+            $this->logMessage($this->t('YANDEX_TTS_LOG_ERR_NO_API_KEY_V3', 'ERROR: API key not set for v3'), true);
             return false;
         }
         if (empty($folder_id)) {
-            $this->logMessage("ERROR: FOLDER_ID not set for v3", true);
+            $this->logMessage($this->t('YANDEX_TTS_LOG_ERR_NO_FOLDER_ID_V3', 'ERROR: FOLDER_ID not set for v3'), true);
             return false;
         }
 
@@ -564,7 +574,7 @@ class yandex_tts extends module {
 
         // Проверяем кэш
         if (file_exists($cachedFileName) && filesize($cachedFileName) > 0) {
-            $this->logMessage("v3 Using cached file: $cachedFileName", true);
+            $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_V3_CACHED', 'v3 Using cached file: %s'), $cachedFileName), true);
             return $cachedFileName;
         }
 
@@ -596,7 +606,7 @@ class yandex_tts extends module {
             'x-folder-id: ' . $folder_id
         ];
 
-        $this->logMessage("v3 Request: voice=$voice, emotion=$emotion, text='$text'");
+        $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_V3_REQUEST', 'v3 Request: voice=%s, emotion=%s, text=\'%s\''), $voice, $emotion, $text));
 
         $maxAttempts = 3;
         for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
@@ -620,7 +630,7 @@ class yandex_tts extends module {
             if (curl_errno($ch)) {
                 $error = curl_error($ch);
                 curl_close($ch);
-                $this->logMessage("v3 CURL error (attempt $attempt): $error", true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_V3_CURL_ERROR', 'v3 CURL error (attempt %s): %s'), $attempt, $error), true);
                 if ($attempt < $maxAttempts) {
                     sleep(1);
                     continue;
@@ -630,7 +640,7 @@ class yandex_tts extends module {
             curl_close($ch);
 
             if ($httpCode != 200) {
-                $this->logMessage("v3 HTTP $httpCode (attempt $attempt): $body", true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_V3_HTTP', 'v3 HTTP %s (attempt %s): %s'), $httpCode, $attempt, $body), true);
                 if ($attempt < $maxAttempts) {
                     sleep(1);
                     continue;
@@ -641,7 +651,7 @@ class yandex_tts extends module {
             // Парсим ответ
             $responseData = json_decode($body, true);
             if (!$responseData || !isset($responseData['result']['audioChunk']['data'])) {
-                $this->logMessage("v3 Invalid response format (attempt $attempt): $body", true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_V3_INVALID_RESPONSE', 'v3 Invalid response format (attempt %s): %s'), $attempt, $body), true);
                 if ($attempt < $maxAttempts) {
                     sleep(1);
                     continue;
@@ -662,7 +672,7 @@ class yandex_tts extends module {
             }
 
             if (empty($audioData)) {
-                $this->logMessage("v3 No audio data decoded (attempt $attempt)", true);
+                $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_V3_NO_AUDIO', 'v3 No audio data decoded (attempt %s)'), $attempt), true);
                 if ($attempt < $maxAttempts) {
                     sleep(1);
                     continue;
@@ -672,7 +682,7 @@ class yandex_tts extends module {
 
             // Сохраняем файл
             file_put_contents($cachedFileName, $audioData);
-            $this->logMessage("v3 Saved: $cachedFileName", true);
+            $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_V3_SAVED', 'v3 Saved: %s'), $cachedFileName), true);
             return $cachedFileName;
         }
 
@@ -687,7 +697,7 @@ class yandex_tts extends module {
         $this->getConfig();
 
         if (isset($this->config['DISABLED']) && $this->config['DISABLED'] == '1') {
-            $this->logMessage("Module disabled");
+            $this->logMessage($this->t('YANDEX_TTS_LOG_MODULE_DISABLED', 'Module disabled'));
             return;
         }
 
@@ -713,15 +723,15 @@ class yandex_tts extends module {
 
         $minLevel = (int)getGlobal('minMsgLevel');
         if ($event == 'SAY' && $level < $minLevel) {
-            $this->logMessage("SAY level $level < $minLevel, skipped");
+            $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_SAY_LEVEL_SKIPPED', 'SAY level %s < %s, skipped'), $level, $minLevel));
             return;
         }
         if ($ignoreVoice) {
-            $this->logMessage("ignoreVoice=true, skipped");
+            $this->logMessage($this->t('YANDEX_TTS_LOG_IGNORE_VOICE', 'ignoreVoice=true, skipped'));
             return;
         }
 
-        $this->logMessage("Processing $event (API $api_version): '$message'");
+        $this->logMessage(sprintf($this->t('YANDEX_TTS_LOG_PROCESSING', 'Processing %s (API %s): \'%s\''), $event, $api_version, $message));
 
         $originalMessage = $message; // SAY_CACHED_READY несёт оригинал, словарь влияет только на синтез
         // Словарь ударений
@@ -745,7 +755,7 @@ class yandex_tts extends module {
         }
 
         if ($cachedFile && file_exists($cachedFile) && filesize($cachedFile) > 0) {
-            $this->logMessage("Synthesis successful");
+            $this->logMessage($this->t('YANDEX_TTS_LOG_SYNTHESIS_SUCCESS', 'Synthesis successful'));
             processSubscriptionsSafe('SAY_CACHED_READY', [
                 'level' => $level,
                 'tts_engine' => 'yandex_tts_' . $api_version,
@@ -763,7 +773,7 @@ class yandex_tts extends module {
             }
             $details['BREAK'] = true;
         } else {
-            $this->logMessage("Synthesis failed");
+            $this->logMessage($this->t('YANDEX_TTS_LOG_SYNTHESIS_FAILED', 'Synthesis failed'));
         }
     }
 
@@ -804,9 +814,9 @@ EOD;
         $indexExists = SQLSelectOne("SHOW INDEX FROM yandex_tts_emphasis WHERE Key_name = 'idx_search_str'");
         if (!$indexExists) {
             SQLExec("ALTER TABLE yandex_tts_emphasis ADD UNIQUE INDEX idx_search_str (search_str(255))");
-            $this->logMessage("Unique index idx_search_str added", true);
+            $this->logMessage($this->t('YANDEX_TTS_LOG_INDEX_ADDED', 'Unique index idx_search_str added'), true);
         } else {
-            $this->logMessage("Unique index idx_search_str already exists, skipping", true);
+            $this->logMessage($this->t('YANDEX_TTS_LOG_INDEX_EXISTS', 'Unique index idx_search_str already exists, skipping'), true);
         }		
     }
 
